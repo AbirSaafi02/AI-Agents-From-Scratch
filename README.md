@@ -49,3 +49,27 @@ As agents evolve to handle multi-step reasoning and tool calls, debugging become
 
 * my choice : Ollama + Qwen
 I'm running everything locally using **Ollama** with **Qwen**. With limited PC resources and zero budget for paid API keys, this combo is the sweet spot—it's lightweight, fast enough for local testing, and completely free.
+
+## Chapter 3 — Reasoning LLMs (Prompting & Sampling)
+
+In this chapter, **we didn't add new core modules to `TinyAgent`'s `src/` architecture**—instead, we focused on experimenting with how to unlock reasoning behavior in standard LLMs through **prompt engineering** and **inference-time sampling** (before integrating native reasoning and memory in upcoming chapters).
+
+All hands-on experiments for this chapter live on a separate branch: [`ch3-reasoning`](https://github.com/AbirSaafi02/AI-Agents-From-Scratch/tree/ch3-reasoning).
+
+### Key Techniques Explored
+
+1. **Few-Shot vs. Chain-of-Thought (CoT) Prompting**
+   * **Direct Few-Shot:** Showing concise Q&A examples pushes the model to answer immediately without intermediate steps—which causes logic/arithmetic errors on multi-step riddles.
+   * **Chain-of-Thought (CoT):** Providing step-by-step reasoning in the example (`user`/`assistant` turns) teaches the model in-context to "think out loud" before giving the final answer.
+
+2. **Zero-Shot Chain-of-Thought**
+   * Triggering step-by-step reasoning inside `TinyAgent` without needing few-shot examples simply by appending `"Let's think step by step."` to the query.
+
+3. **Self-Consistency (Majority Voting)**
+   * Running the same prompt multiple times at `temperature=1` to generate diverse reasoning paths, then picking the most frequent final answer via majority vote.
+
+4. **Best-of-N Sampling with a Verifier**
+   * Generating $N$ candidate solutions (e.g., code implementations) at high temperature and scoring each one with a programmatic verifier function to select the highest-scoring output.
+
+5. **Native Reasoning Models (`<think>`)**
+   * Understanding how reasoning-trained models (like Qwen3 or Gemma 4) use special `<think>` tokens automatically handled by the inference engine (Ollama) rather than manual prompt templates.
